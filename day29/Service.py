@@ -1,7 +1,7 @@
 # 0) 공통 모델 
 import onnxruntime as ort 
 import numpy as np
-session = ort.InferenceSession( "model.onnx")
+session = ort.InferenceSession( "C:/Download/Python/day28/model.onnx")
 from transformers import AutoTokenizer
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 tokenizer =  AutoTokenizer.from_pretrained('jhgan/ko-sroberta-multitask') 
@@ -21,7 +21,7 @@ def get_embedding( chunks ) :
 # 0-2) 벡터 DB 연동 , pip install psycopg2-binary pgvector
 import psycopg2
 from pgvector.psycopg2 import register_vector
-DB_CONFIG = { }#DB관련 설정 }
+DB_CONFIG = { 'host':'127.0.0.1', 'port':5432, 'dbname':'mydb','user':'root','password':"1234" }
 
 # 3) LLM API 호출하여 RAG 
 # 제미나이 모델 API 설치, pip install langchain_google_genai 
@@ -122,6 +122,76 @@ def rag_chain(contents):
     for r in results :
         content_text += f'-[청크 {r['청크번호']} 유사도:{r['유사도']} 원문:{r['원문']} ] \n'
     # 3. 3-3) 4와 다르게 체인사용
-    answer = rag_chain.invoke( {'content_text' : content_text , 'contents' : contents } )
+    answer = lang_chain.invoke( {'content_text' : content_text , 'contents' : contents } )
     # 4. 결과
     return {'질문' : contents , '답변':answer , '참고문서' : results }
+
+
+# 5  랭그래프에서 사용할 도구 만들기 
+from langchain_core.tools import tool 
+# 5-1) 도구 1 # LLM이 사용 가능하도록 다양한 함수 / 기능 제공 / MCP(다른 서버 연결 )
+@tool
+def search_rag(contents) : 
+    # """ LLM이 해당 tool(도구) 사용해야하는 판단 근거 설명 """
+    """ 사내 규정, 사내 보안 수칙, 교환 및 반품 정책, 배송 안내 등 내부 문서를 검색할 때 사용합니다. """
+    results = search_chunks( contents ) # 1. LLM 참고할 유사한 청크 찾기 
+        # 2. 청크자료 정리 - 유사도,원문,출처 포함하면 좋다. 
+    content_text = ""
+    for r in results :
+        if r['유사도'] >= 0.35 : # 유사도가 35% 이상이면 사용
+            content_text += f'-[청크 {r['청크번호']} 유사도:{r['유사도']} 원문:{r['원문']} ] \n'
+
+@tool
+def shipping_fee( order_amount , island ) :
+    """ 주문 금액(order_amount)과 제주/도서산간 여부(island)를 받아 최종 배송비 계산할 때 사용합니다. """
+    base_fee = 0 if order_amount >= 50000 else 3000
+    extra_fee = 3000 if island else 0
+    return f'총 배송비 {base_fee + extra_fee }원 (추가비용: {extra_fee}원)'
+
+#### 여러가지 # tool(함수) 만들어서 LLM 해당 tool 사용해야할 이유 / 근거 명시 
+tools = [ search_rag , shipping_fee ] # 리스트에 여러개 tool 함수 담아준다. 
+LLM_WITH_TOOLS = LLM.bind_tools(tools)  # LLM 사용 가능 하도록 tools(리스트) 계산한다. 
+
+# 5-2 랭그래프 구성 
+# (1)상태 준비 : 현재 대화 상태 ( state / 여러 툴 상태공유 ) 받아 LLM 다음 행동 결정하는 노드 
+from langchain_core.messages import SystemMessage
+def agent_node( state ) : 
+    # 에이전트가 도구 활용 지침을 시스템 메시지 담기 
+    sys_msg = SystemMessage( content = """
+    사내 규정 및 고객 응대 AI 에이전트입니다. 
+    질문에 답하기 위해 필요한 도구( search_rag , shipping_fee )를 적극 활용하고 , 
+    문서 검색 결과가 없으면 추측하지 말고 찾을 수 없다고 답변하세요. """)
+    response = LLM_WITH_TOOLS.invoke( [sys_msg] + state['messages'] ) # 시스템 메시지와 누적된 대화 내역 함께 
+    return { "message" : [response] }   # LLM 응답 메시지를 messages 리스트에 추가한다. 
+
+# (2) 상태(그래프) 배치 , 설치 : pip install langgraph
+from langgraph.graph import StateGraph , MessagesState
+workflow = StateGraph( MessagesState )  # 메시지상태 구조를 사용하는 랭그래프 워크 플로운 객체 생성 
+workflow.add_node( 'agent' , agent_node )       # 'agent' 라는 이름으로 LLM 판단 하고 상태 그래프 등록
+
+
+# (3) 툴 흐름 연결 
+from langgraph.prebuilt import ToolNode, tools_condition
+workflow.add_node( 'tools' , ToolNode(tools ) )     # ToolNode( 내가만든 툴리스트 )
+
+from langgraph.graph import START
+workflow.add_edge( START , 'agent' )    # 'agent'/ 랭그래프가 시작하면 연결한 노드명   
+workflow.add_conditional_edges( 'agent' , tools_condition ) # 'agent'노드가 실행 이후 분기 판단
+workflow.add_edge( 'tools' , 'agent')       # tools 노드가 실행 이후 'agent'순환 연결
+
+# (4) 최종 플로우 조립 
+agent_graph = workflow.compile()    # 정의된 노드 / 엣지가 등록된 플로우 컴파일 
+
+# 5-3 ) 랭그래프 서비스 실행 
+from langchain_core.messages import HumanMessage
+def rag_agent ( contents ) : 
+    # 5-2 에서 정의한 그래프 플로우 가지고 LLM 시작 
+    result = agent_graph.invoke( {"messages" : [HumanMessage(content = contents ) ] },
+                                config={"recursion_limit" :5 }      # 에이전트가 툴 사용하는 반복 수 제한 5 ~ 10 
+                                  )
+    # 에이전트 여러번 실행  가능 하므로 [-1] 마지막의 답변만 반환 
+    answer = result ['messages'][-1].content
+    if isinstance(answer , list ) : # 해당 하는 답변이 리스트 타이빙면
+        answer = answer[0]['text']  # 첫번째 요소의 답변 꺼내기 
+
+    return answer

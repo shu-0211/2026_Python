@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>천마신공 | 天魔神功</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0c0c0e;
+            --panel: #161417;
+            --border: #382b2b;
+            --gold: #c9a570;
+            --red: #882c37;
+            --text: #e9e1d6;
+            --muted: #938780;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        button, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .layout {
+            display: flex;
+            height: 100dvh;
+        }
+
+        /* 사이드바 */
+
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: #111013;
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 35px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: #50151d;
+            border: 1px solid #85423c;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-family: 'Noto Serif KR', serif;
+            font-size: 30px;
+            color: var(--gold);
+        }
+
+        .logo h2 {
+            font-family: 'Noto Serif KR', serif;
+            color: var(--gold);
+            font-size: 23px;
+            letter-spacing: 3px;
+        }
+
+        .logo p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+
+        .menu-label {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-button {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 17px 13px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            text-align: left;
+        }
+
+        .menu-button:hover {
+            background: #23191d;
+        }
+
+        .menu-button.active {
+            background: #35191e;
+            border-color: #74363c;
+        }
+
+        .menu-number {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 23px;
+            color: var(--gold);
+        }
+
+        .menu-info {
+            flex: 1;
+        }
+
+        .menu-info strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .menu-info small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .api-label {
+            font-size: 10px;
+            color: var(--gold);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-bottom h4 {
+            color: var(--gold);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-bottom p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 2;
+        }
+
+        /* 메인 영역 */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(
+                    ellipse at 50% 10%,
+                    #42151c55,
+                    transparent 55%
+                ),
+                var(--bg);
+        }
+
+        .header {
+            min-height: 73px;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .header h2 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 18px;
+            color: var(--gold);
+        }
+
+        .header-api {
+            padding: 7px 13px;
+            border: 1px solid #654536;
+            border-radius: 20px;
+            color: var(--gold);
+            font-size: 11px;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 35px 30px;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        /* 초기 화면 */
+
+        .welcome {
+            text-align: center;
+            padding: 35px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .emblem {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            border: 1px solid #94664d;
+            outline: 1px solid #4c3028;
+            outline-offset: 7px;
+            background: radial-gradient(
+                circle,
+                #542029,
+                #1a1013
+            );
+            display: grid;
+            place-items: center;
+            color: var(--gold);
+            font-size: 60px;
+            font-family: 'Noto Serif KR', serif;
+            box-shadow: 0 0 60px #882c3722;
+        }
+
+        .welcome-label {
+            color: #a77561;
+            font-size: 11px;
+            letter-spacing: 6px;
+            margin-bottom: 18px;
+        }
+
+        .welcome h1 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: clamp(32px, 5vw, 52px);
+            color: var(--gold);
+            letter-spacing: 8px;
+            font-weight: 900;
+        }
+
+        .chinese-title {
+            color: #946b49;
+            font-family: 'Noto Serif KR', serif;
+            font-size: 19px;
+            letter-spacing: 12px;
+            margin-top: 10px;
+        }
+
+        .ornament {
+            margin: 24px auto;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .ornament::before,
+        .ornament::after {
+            content: '';
+            width: 80px;
+            height: 1px;
+            background: #6b4c35;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #b4a79c;
+            line-height: 2;
+            white-space: pre-line;
+        }
+
+        /* API 처리 과정 */
+
+        .process-box {
+            margin: 30px auto;
+            padding: 22px;
+            border: 1px solid var(--border);
+            background: #181418;
+            border-radius: 10px;
+            max-width: 800px;
+        }
+
+        .process-title {
+            color: var(--gold);
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+        }
+
+        .process-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .process-step {
+            padding: 10px 15px;
+            background: #26191d;
+            border: 1px solid #513039;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #d4bc9e;
+        }
+
+        .process-arrow {
+            color: #806246;
+            font-size: 15px;
+        }
+
+        /* 추천 질문 */
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 800px;
+            margin: 25px auto;
+        }
+
+        .suggestion {
+            text-align: left;
+            padding: 18px;
+            background: #181518;
+            border: 1px solid #382d2c;
+            border-radius: 9px;
+            color: #d5bc9b;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .suggestion:hover {
+            background: #2c1a20;
+            border-color: #a16d50;
+            transform: translateY(-2px);
+        }
+
+        /* 채팅 메시지 */
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 25px;
+            animation: appear 0.3s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #421b22;
+            border: 1px solid #76443c;
+            color: var(--gold);
+            font-family: 'Noto Serif KR', serif;
+            font-size: 22px;
+            display: grid;
+            place-items: center;
+        }
+
+        .message-body {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .message-name {
+            font-size: 12px;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .bubble {
+            padding: 20px;
+            background: #181518;
+            border: 1px solid var(--border);
+            border-radius: 0 10px 10px 10px;
+            font-size: 14px;
+            line-height: 1.95;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+        }
+
+        .user-message .avatar {
+            background: #27252a;
+            border-color: #4b4448;
+            color: #c8c0b9;
+        }
+
+        .user-message .message-body {
+            flex: initial;
+            max-width: 85%;
+        }
+
+        .user-message .message-name {
+            text-align: right;
+        }
+
+        .user-message .bubble {
+            background: #321b23;
+            border-color: #60313b;
+            border-radius: 10px 0 10px 10px;
+        }
+
+        .error-bubble {
+            color: #eea4a4;
+            border-color: #81363d;
+        }
+
+        /* DB 저장 결과 */
+
+        .success-card {
+            margin-top: 15px;
+            padding: 25px;
+            background: #1a1c18;
+            border: 1px solid #46523a;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .success-card h2 {
+            font-size: 42px;
+            color: #c0cb9d;
+            margin: 10px 0;
+        }
+
+        .success-card p {
+            color: #a3ad92;
+            font-size: 13px;
+        }
+
+        /* 참고 청크 */
+
+        .references {
+            margin-top: 14px;
+            border: 1px solid #46352e;
+            border-radius: 9px;
+            background: #131215;
+        }
+
+        .references summary {
+            padding: 15px;
+            color: var(--gold);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .reference-list {
+            padding: 0 13px 13px;
+        }
+
+        .reference-card {
+            background: #20191b;
+            border: 1px solid #422f2b;
+            border-radius: 7px;
+            padding: 16px;
+            margin-bottom: 10px;
+        }
+
+        .reference-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .reference-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+            color: var(--gold);
+            font-size: 12px;
+        }
+
+        .progress-track {
+            background: #3b2c2b;
+            height: 5px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #882c37,
+                #c9a570
+            );
+            border-radius: 5px;
+        }
+
+        .reference-text {
+            font-size: 12px;
+            color: #b8aca2;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.9;
+        }
+
+        /* 로딩 */
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .loading-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .loading-text {
+            font-size: 12px;
+            color: var(--muted);
+            margin-left: 8px;
+        }
+
+        /* 입력창 */
+
+        .input-area {
+            padding: 15px 30px 22px;
+        }
+
+        .input-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--gold);
+        }
+
+        .clear-button {
+            color: var(--muted);
+            background: transparent;
+            border: none;
+            font-size: 12px;
+        }
+
+        .clear-button:hover {
+            color: var(--gold);
+        }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 13px;
+            border: 1px solid #604039;
+            border-radius: 12px;
+            background: #1a1519;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--gold);
+        }
+
+        textarea {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            min-height: 45px;
+            max-height: 230px;
+            padding: 10px;
+            resize: none;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        textarea::placeholder {
+            color: #84716c;
+        }
+
+        .send-button {
+            flex-shrink: 0;
+            min-width: 85px;
+            padding: 13px 15px;
+            border: 1px solid #ab6e56;
+            background: #7e2934;
+            color: #f1d4aa;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .send-button:hover {
+            background: #aa3542;
+        }
+
+        .send-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 10px;
+            gap: 10px;
+        }
+
+        /* 모바일 */
+
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+
+            .menu-button {
+                padding: 10px;
+            }
+
+            .menu-number {
+                font-size: 18px;
+            }
+
+            .menu-info strong {
+                font-size: 11px;
+            }
+
+            .menu-info small,
+            .menu-label,
+            .api-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .header {
+                min-height: 50px;
+                padding: 12px 15px;
+            }
+
+            .header h2 {
+                font-size: 14px;
+            }
+
+            .main {
+                min-height: 0;
+            }
+
+            .content-area {
+                padding: 20px 15px;
+            }
+
+            .input-area {
+                padding: 10px 15px;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                padding: 20px 0;
+            }
+
+            .welcome h1 {
+                letter-spacing: 3px;
+            }
+
+            .bubble {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- 왼쪽 메뉴 -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">魔</div>
+
+            <div>
+                <h2>천마신공</h2>
+                <p>天魔神功 · SECRET ARCHIVE</p>
+            </div>
+        </div>
+
+        <div class="menu-label">
+            武功秘笈 · 비급 관리
+        </div>
+
+        <nav class="menu">
+
+            <!-- 1. 원문 등록 -->
+            <button class="menu-button"
+                    data-mode="ingest"
+                    onclick="changeMode('ingest')">
+
+                <span class="menu-number">壹</span>
+
+                <div class="menu-info">
+                    <strong>무공 비급 등록</strong>
+                    <small>문서 청킹 및 벡터 저장</small>
+                </div>
+
+                <span class="api-label">/ingest</span>
+            </button>
+
+            <!-- 2. 유사도 검색 -->
+            <button class="menu-button"
+                    data-mode="search"
+                    onclick="changeMode('search')">
+
+                <span class="menu-number">貳</span>
+
+                <div class="menu-info">
+                    <strong>무공 비급 검색</strong>
+                    <small>벡터 유사도 조회</small>
+                </div>
+
+                <span class="api-label">/search</span>
+            </button>
+
+            <!-- 3. Gemini 직접 호출 -->
+            <button class="menu-button"
+                    data-mode="rag"
+                    onclick="changeMode('rag')">
+
+                <span class="menu-number">參</span>
+
+                <div class="menu-info">
+                    <strong>천마에게 질문</strong>
+                    <small>Gemini RAG</small>
+                </div>
+
+                <span class="api-label">/rag</span>
+            </button>
+
+            <!-- 4. LangChain -->
+            <button class="menu-button active"
+                    data-mode="chain"
+                    onclick="changeMode('chain')">
+
+                <span class="menu-number">肆</span>
+
+                <div class="menu-info">
+                    <strong>천마신공 체인</strong>
+                    <small>LangChain Pipeline</small>
+                </div>
+
+                <span class="api-label">/chain</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <h4>◆ 천마 지식 검색 시스템</h4>
+
+            <p>
+                FastAPI REST API<br>
+                ONNX Runtime<br>
+                Ko-SRoBERTa Embedding<br>
+                PostgreSQL · PGVector<br>
+                LangChain · Gemini
+            </p>
+
+        </div>
+
+    </aside>
+
+    <!-- 오른쪽 메인 화면 -->
+    <main class="main">
+
+        <header class="header">
+
+            <h2 id="headerTitle">
+                天魔神敎 | 천마신공 체인
+            </h2>
+
+            <span class="header-api" id="headerApi">
+                POST /chain
+            </span>
+
+        </header>
+
+        <section class="content-area" id="contentArea">
+
+            <div class="container">
+
+                <!-- 초기 안내 화면 -->
+                <div class="welcome" id="welcome">
+
+                    <div class="emblem" id="emblem">
+                        魔
+                    </div>
+
+                    <div class="welcome-label">
+                        天魔神敎 · 禁書庫
+                    </div>
+
+                    <h1 id="welcomeTitle">
+                        천마신공
+                    </h1>
+
+                    <div class="chinese-title" id="chineseTitle">
+                        天魔神功
+                    </div>
+
+                    <div class="ornament">◆</div>
+
+                    <p class="description" id="description"></p>
+
+                    <!-- API 처리 과정 -->
+                    <div class="process-box">
+
+                        <div class="process-title">
+                            SYSTEM PROCESS · 처리 과정
+                        </div>
+
+                        <div class="process-flow"
+                             id="processFlow">
+                        </div>
+
+                    </div>
+
+                    <!-- 추천 질문 -->
+                    <div class="suggestions"
+                         id="suggestions">
+                    </div>
+
+                </div>
+
+                <!-- API 응답 출력 영역 -->
+                <div id="messages"></div>
+
+            </div>
+
+        </section>
+
+        <!-- 하단 입력창 -->
+        <footer class="input-area">
+
+            <div class="container">
+
+                <div class="input-top">
+
+                    <span id="inputLabel">
+                        천마신공에 대해 질문하기
+                    </span>
+
+                    <button class="clear-button"
+                            onclick="clearMessages()">
+                        ↻ 화면 초기화
+                    </button>
+
+                </div>
+
+                <form class="input-box" id="inputForm">
+
+                    <textarea
+                        id="contentInput"
+                        rows="1"
+                        placeholder="그대가 알고자 하는 무공을 물어보아라..."
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="send-button"
+                        id="sendButton"
+                    >
+                        질문하기
+                    </button>
+
+                </form>
+
+                <div class="input-footer">
+
+                    <span>
+                        天魔神功 · RAG SYSTEM
+                    </span>
+
+                    <span id="charCount">
+                        0자
+                    </span>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    // ==========================================
+    // 1. FastAPI 서버 주소
+    // ==========================================
+
+    const BASE_URL =
+        window.location.port === "8000"
+            ? ""
+            : "http://127.0.0.1:8000";
+
+
+    // ==========================================
+    // 2. 각 API의 화면 설정
+    // ==========================================
+
+    const modes = {
+
+        ingest: {
+
+            endpoint: "/ingest",
+
+            title: "무공 비급 등록",
+
+            chinese: "武功秘笈",
+
+            icon: "書",
+
+            description:
+                "천마신교의 새로운 비급을 등록하는 곳이다.\n" +
+                "무공의 원문을 입력하면 청크로 분할하여 벡터 DB에 저장한다.",
+
+            placeholder:
+                "등록할 천마신공의 원문을 입력하세요...",
+
+            button: "비급 등록",
+
+            label: "등록할 무공 원문",
+
+            steps: [
+                "원문 입력",
+                "청킹",
+                "임베딩",
+                "PGVector 저장"
+            ],
+
+            suggestions: []
+
+        },
+
+        search: {
+
+            endpoint: "/search",
+
+            title: "무공 비급 검색",
+
+            chinese: "秘笈探索",
+
+            icon: "索",
+
+            description:
+                "천마신교에 기록된 무공의 흔적을 찾아라.\n" +
+                "질문과 유사도가 높은 청크를 최대 3개 조회한다.",
+
+            placeholder:
+                "검색하고 싶은 무공의 내용을 입력하세요...",
+
+            button: "비급 검색",
+
+            label: "벡터 유사도 검색",
+
+            steps: [
+                "질문 입력",
+                "임베딩",
+                "코사인 유사도",
+                "청크 조회"
+            ],
+
+            suggestions: [
+                "천마신공의 수련 방법",
+                "천마신공의 경지",
+                "천마신공의 특징",
+                "천마신공의 초식"
+            ]
+
+        },
+
+        rag: {
+
+            endpoint: "/rag",
+
+            title: "천마에게 질문",
+
+            chinese: "天魔問答",
+
+            icon: "魔",
+
+            description:
+                "천마의 지혜를 구하고자 하는 자여.\n" +
+                "저장된 무공 비급을 바탕으로 Gemini가 그대의 물음에 답한다.",
+
+            placeholder:
+                "천마에게 질문할 내용을 입력하세요...",
+
+            button: "질문하기",
+
+            label: "Gemini RAG 질문",
+
+            steps: [
+                "질문",
+                "청크 검색",
+                "프롬프트 작성",
+                "Gemini",
+                "답변"
+            ],
+
+            suggestions: [
+                "천마신공이란 무엇인가?",
+                "천마신공의 수련 방법을 알려줘.",
+                "천마신공의 경지를 설명해줘.",
+                "천마신공을 수련할 때 주의사항은?"
+            ]
+
+        },
+
+        chain: {
+
+            endpoint: "/chain",
+
+            title: "천마신공 체인",
+
+            chinese: "天魔神功",
+
+            icon: "魔",
+
+            description:
+                "천하의 모든 무공을 초월하는 비전의 가르침.\n" +
+                "LangChain 파이프라인을 통해 천마의 비급을 열람한다.",
+
+            placeholder:
+                "그대가 알고자 하는 무공을 물어보아라...",
+
+            button: "질문하기",
+
+            label: "LangChain RAG 질문",
+
+            steps: [
+                "질문",
+                "청크 검색",
+                "PromptTemplate",
+                "Gemini",
+                "OutputParser",
+                "답변"
+            ],
+
+            suggestions: [
+                "천마신공이란 무엇인가?",
+                "천마신공의 수련 방법을 알려줘.",
+                "천마신공의 경지와 단계를 설명해줘.",
+                "천마신공의 초식과 특징을 알려줘."
+            ]
+
+        }
+
+    };
+
+
+    // ==========================================
+    // 3. HTML 요소 가져오기
+    // ==========================================
+
+    const contentInput =
+        document.getElementById("contentInput");
+
+    const inputForm =
+        document.getElementById("inputForm");
+
+    const sendButton =
+        document.getElementById("sendButton");
+
+    const messages =
+        document.getElementById("messages");
+
+    const welcome =
+        document.getElementById("welcome");
+
+    const contentArea =
+        document.getElementById("contentArea");
+
+
+    // 현재 선택한 API
+    let currentMode = "chain";
+
+    // 중복 요청 방지
+    let isLoading = false;
+
+    // 요청 취소 및 화면 전환 관리
+    let activeRequest = null;
+
+
+    // ==========================================
+    // 4. 메뉴 변경
+    // ==========================================
+
+    function changeMode(mode) {
+
+        currentMode = mode;
+
+        const config = modes[mode];
+
+
+        // 기존 요청 및 화면 초기화
+        clearMessages();
+
+
+        // 선택한 메뉴 활성화
+        document.querySelectorAll(".menu-button")
+            .forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.mode === mode
+                );
+
+            });
+
+
+        // 화면 문구 변경
+
+        document.getElementById("headerTitle")
+            .textContent = "天魔神敎 | " + config.title;
+
+        document.getElementById("headerApi")
+            .textContent = "POST " + config.endpoint;
+
+        document.getElementById("welcomeTitle")
+            .textContent = config.title;
+
+        document.getElementById("chineseTitle")
+            .textContent = config.chinese;
+
+        document.getElementById("emblem")
+            .textContent = config.icon;
+
+        document.getElementById("description")
+            .textContent = config.description;
+
+        document.getElementById("inputLabel")
+            .textContent = config.label;
+
+        contentInput.placeholder = config.placeholder;
+
+        sendButton.textContent = config.button;
+
+
+        // API 처리 과정 표시
+
+        const processFlow =
+            document.getElementById("processFlow");
+
+        processFlow.replaceChildren();
+
+        config.steps.forEach((step, index) => {
+
+            if (index > 0) {
+
+                const arrow = document.createElement("span");
+
+                arrow.className = "process-arrow";
+
+                arrow.textContent = "→";
+
+                processFlow.appendChild(arrow);
+
+            }
+
+            const element = document.createElement("span");
+
+            element.className = "process-step";
+
+            element.textContent = step;
+
+            processFlow.appendChild(element);
+
+        });
+
+
+        // 추천 질문 표시
+
+        const suggestions =
+            document.getElementById("suggestions");
+
+        suggestions.replaceChildren();
+
+        config.suggestions.forEach(question => {
+
+            const button = document.createElement("button");
+
+            button.className = "suggestion";
+
+            button.textContent = "◆ " + question;
+
+            button.onclick = () => {
+
+                sendRequest(question);
+
+            };
+
+            suggestions.appendChild(button);
+
+        });
+
+
+        // 원문 등록 화면은 입력창을 크게 표시
+
+        if (mode === "ingest") {
+
+            contentInput.rows = 6;
+
+            contentInput.style.height = "170px";
+
+        } else {
+
+            contentInput.rows = 1;
+
+            contentInput.style.height = "auto";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // 5. 입력창 이벤트
+    // ==========================================
+
+    inputForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const contents = contentInput.value.trim();
+
+        if (contents && !isLoading) {
+
+            sendRequest(contents);
+
+        }
+
+    });
+
+
+    // Enter 전송
+    // 원문 등록에서는 Enter를 줄바꿈으로 사용
+
+    contentInput.addEventListener("keydown", event => {
+
+        if (event.isComposing) {
+            return;
+        }
+
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            currentMode !== "ingest"
+        ) {
+
+            event.preventDefault();
+
+            if (!isLoading) {
+
+                inputForm.requestSubmit();
+
+            }
+
+        }
+
+    });
+
+
+    // 글자 수 및 입력창 높이 조절
+
+    contentInput.addEventListener("input", () => {
+
+        document.getElementById("charCount")
+            .textContent = contentInput.value.length + "자";
+
+        contentInput.style.height = "auto";
+
+        const minimum =
+            currentMode === "ingest" ? 170 : 45;
+
+        contentInput.style.height =
+            Math.max(
+                minimum,
+                Math.min(contentInput.scrollHeight, 230)
+            ) + "px";
+
+    });
+
+
+    // ==========================================
+    // 6. FastAPI 요청
+    // ==========================================
+
+    async function sendRequest(contents) {
+
+        contents = contents.trim();
+
+        if (!contents || isLoading) {
+            return;
+        }
+
+        const mode = currentMode;
+
+        const config = modes[mode];
+
+        const controller = new AbortController();
+
+        activeRequest = controller;
+
+        isLoading = true;
+
+        sendButton.disabled = true;
+
+        sendButton.textContent = "처리 중...";
+
+
+        // 초기 안내 화면 숨기기
+
+        welcome.classList.add("hidden");
+
+
+        // 사용자 입력 표시
+
+        addMessage(
+            "user",
+            contents,
+            mode === "ingest" ? "등록할 비급 원문" : "수련자"
+        );
+
+
+        // 입력창 초기화
+
+        contentInput.value = "";
+
+        document.getElementById("charCount")
+            .textContent = "0자";
+
+
+        // 로딩 메시지 표시
+
+        const loadingMessage = addLoading();
+
+
+        try {
+
+            // 선택된 API로 요청
+            // /ingest
+            // /search
+            // /rag
+            // /chain
+
+            const response = await fetch(
+
+                BASE_URL + config.endpoint,
+
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    // Controller.py의 body['contents']와 일치
+                    body: JSON.stringify({
+
+                        contents: contents
+
+                    }),
+
+                    signal: controller.signal
+
+                }
+
+            );
+
+
+            // HTTP 응답 상태 확인
+
+            if (!response.ok) {
+
+                const errorText = await response.text();
+
+                throw new Error(
+                    "HTTP " +
+                    response.status +
+                    "\n" +
+                    errorText.slice(0, 500)
+                );
+
+            }
+
+
+            // JSON 응답 변환
+
+            const data = await response.json();
+
+            console.log("요청 API:", config.endpoint);
+
+            console.log("서버 응답:", data);
+
+
+            // 화면 전환으로 요청이 취소된 경우
+            if (activeRequest !== controller) {
+                return;
+            }
+
+
+            loadingMessage.remove();
+
+
+            // ======================================
+            // 7. API별 응답 처리
+            // ======================================
+
+
+            // 1) /ingest 응답
+
+            if (mode === "ingest") {
+
+                showIngestResult(data);
+
+            }
+
+
+            // 2) /search 응답
+
+            else if (mode === "search") {
+
+                showSearchResult(data);
+
+            }
+
+
+            // 3) /rag 응답
+
+            else if (mode === "rag") {
+
+                showRagResult(data);
+
+            }
+
+
+            // 4) /chain 응답
+
+            else if (mode === "chain") {
+
+                showRagResult(data);
+
+            }
+
+
+        } catch (error) {
+
+            if (activeRequest !== controller) {
+                return;
+            }
+
+            loadingMessage.remove();
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error(error);
+
+            const result = addMessage(
+
+                "assistant",
+
+                "비급 처리 중 오류가 발생했습니다.\n\n" +
+                error.message +
+                "\n\nFastAPI 서버 주소, 실행 상태, CORS 설정 및 서버 로그를 확인해 주세요.",
+
+                "시스템 오류"
+
+            );
+
+            result.querySelector(".bubble")
+                .classList.add("error-bubble");
+
+
+            // 등록 실패 시 원문 복원
+
+            if (mode === "ingest") {
+
+                contentInput.value = contents;
+
+                contentInput.dispatchEvent(
+                    new Event("input")
+                );
+
+            }
+
+        } finally {
+
+            if (activeRequest === controller) {
+
+                activeRequest = null;
+
+                isLoading = false;
+
+                sendButton.disabled = false;
+
+                sendButton.textContent =
+                    modes[currentMode].button;
+
+                contentInput.focus();
+
+                scrollToBottom();
+
+            }
+
+        }
+
+    }
+
+
+    // ==========================================
+    // 8. /ingest 응답 처리
+    // ==========================================
+
+    function showIngestResult(data) {
+
+        // Service.py 응답:
+        // {"저장건수": 5}
+
+        const count = data["저장건수"] ?? 0;
+
+        const message = addMessage(
+
+            "assistant",
+
+            "무공 비급 등록이 완료되었습니다.\n" +
+            "등록된 원문을 청크로 분할하고 벡터 DB에 저장했습니다.",
+
+            "비급 등록 결과"
+
+        );
+
+        const card = document.createElement("div");
+
+        card.className = "success-card";
+
+        const label = document.createElement("p");
+
+        label.textContent = "저장된 청크";
+
+        const number = document.createElement("h2");
+
+        number.textContent = count + "개";
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            "PostgreSQL · PGVector 저장 결과";
+
+        card.appendChild(label);
+
+        card.appendChild(number);
+
+        card.appendChild(description);
+
+        message.querySelector(".message-body")
+            .appendChild(card);
+
+        scrollToBottom();
+
+    }
+
+
+    // ==========================================
+    // 9. /search 응답 처리
+    // ==========================================
+
+    function showSearchResult(data) {
+
+        // Controller.py 응답:
+        // {
+        //     "질문": "...",
+        //     "결과": [
+        //         {
+        //             "청크번호": 1,
+        //             "원문": "...",
+        //             "유사도": 0.85
+        //         }
+        //     ]
+        // }
+
+        const results = data["결과"] ?? [];
+
+        const message = addMessage(
+
+            "assistant",
+
+            "무공 비급 검색을 완료했습니다.\n" +
+            "질문과 유사한 청크 " +
+            results.length +
+            "개를 조회했습니다.",
+
+            "비급 검색 결과"
+
+        );
+
+        message.querySelector(".message-body")
+            .appendChild(createReferences(results));
+
+        scrollToBottom();
+
+    }
+
+
+    // ==========================================
+    // 10. /rag 및 /chain 응답 처리
+    // ==========================================
+
+    function showRagResult(data) {
+
+        // Service.py 응답:
+        // {
+        //     "질문": "...",
+        //     "답변": "...",
+        //     "참고문서": [...]
+        // }
+
+        const answer =
+            data["답변"] ?? "답변이 없습니다.";
+
+        const references =
+            data["참고문서"] ?? [];
+
+        const message = addMessage(
+
+            "assistant",
+
+            answer,
+
+            "천마 · 天魔"
+
+        );
+
+        message.querySelector(".message-body")
+            .appendChild(createReferences(references));
+
+        scrollToBottom();
+
+    }
+
+
+    // ==========================================
+    // 11. 채팅 메시지 생성
+    // ==========================================
+
+    function addMessage(role, text, name) {
+
+        const message = document.createElement("div");
+
+        message.className =
+            role === "user"
+                ? "message user-message"
+                : "message";
+
+
+        // 프로필
+
+        const avatar = document.createElement("div");
+
+        avatar.className = "avatar";
+
+        avatar.textContent =
+            role === "user" ? "人" : "魔";
+
+
+        // 메시지 영역
+
+        const body = document.createElement("div");
+
+        body.className = "message-body";
+
+
+        // 이름
+
+        const nameElement = document.createElement("div");
+
+        nameElement.className = "message-name";
+
+        nameElement.textContent = name;
+
+
+        // 메시지 본문
+
+        const bubble = document.createElement("div");
+
+        bubble.className = "bubble";
+
+        bubble.textContent = String(text);
+
+
+        body.appendChild(nameElement);
+
+        body.appendChild(bubble);
+
+        message.appendChild(avatar);
+
+        message.appendChild(body);
+
+        messages.appendChild(message);
+
+        scrollToBottom();
+
+        return message;
+
+    }
+
+
+    // ==========================================
+    // 12. 참고 문서 및 청크 출력
+    // ==========================================
+
+    function createReferences(references) {
+
+        const details = document.createElement("details");
+
+        details.className = "references";
+
+        details.open = true;
+
+
+        const summary = document.createElement("summary");
+
+        summary.textContent =
+            "📜 참조한 무공 비급 · " +
+            references.length +
+            "개의 청크";
+
+        details.appendChild(summary);
+
+
+        const list = document.createElement("div");
+
+        list.className = "reference-list";
+
+
+        if (references.length === 0) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "reference-text";
+
+            empty.textContent =
+                "검색된 참고 문서가 없습니다.";
+
+            list.appendChild(empty);
+
+        }
+
+
+        references.forEach(reference => {
+
+            const card = document.createElement("div");
+
+            card.className = "reference-card";
+
+
+            // 청크 번호와 유사도
+
+            const header = document.createElement("div");
+
+            header.className = "reference-header";
+
+
+            const chunkTitle = document.createElement("span");
+
+            chunkTitle.textContent =
+                "秘笈 · 청크 " +
+                (reference["청크번호"] ?? "-");
+
+
+            const score = document.createElement("span");
+
+            const similarity =
+                Number(reference["유사도"]);
+
+            const validScore =
+                reference["유사도"] != null &&
+                Number.isFinite(similarity);
+
+            score.textContent = validScore
+                ? "유사도 " +
+                  (similarity * 100).toFixed(2) +
+                  "%"
+                : "유사도 정보 없음";
+
+
+            header.appendChild(chunkTitle);
+
+            header.appendChild(score);
+
+
+            // 유사도 그래프
+
+            const track = document.createElement("div");
+
+            track.className = "progress-track";
+
+
+            const bar = document.createElement("div");
+
+            bar.className = "progress-bar";
+
+            bar.style.width = validScore
+                ? Math.max(
+                    0,
+                    Math.min(100, similarity * 100)
+                  ) + "%"
+                : "0%";
+
+
+            track.appendChild(bar);
+
+
+            // 원문
+
+            const original = document.createElement("div");
+
+            original.className = "reference-text";
+
+            original.textContent =
+                reference["원문"] ?? "";
+
+
+            card.appendChild(header);
+
+            card.appendChild(track);
+
+            card.appendChild(original);
+
+            list.appendChild(card);
+
+        });
+
+
+        details.appendChild(list);
+
+        return details;
+
+    }
+
+
+    // ==========================================
+    // 13. 로딩 애니메이션
+    // ==========================================
+
+    function addLoading() {
+
+        const message = document.createElement("div");
+
+        message.className = "message";
+
+        message.innerHTML = `
+            <div class="avatar">魔</div>
+
+            <div class="message-body">
+
+                <div class="message-name">
+                    천마 · 天魔
+                </div>
+
+                <div class="bubble loading">
+
+                    <span class="loading-dot"></span>
+
+                    <span class="loading-dot"></span>
+
+                    <span class="loading-dot"></span>
+
+                    <span class="loading-text">
+                        무공 비급을 처리하고 있습니다...
+                    </span>
+
+                </div>
+
+            </div>
+        `;
+
+        messages.appendChild(message);
+
+        scrollToBottom();
+
+        return message;
+
+    }
+
+
+    // ==========================================
+    // 14. 화면 초기화
+    // ==========================================
+
+    function clearMessages() {
+
+        if (activeRequest) {
+
+            activeRequest.abort();
+
+            activeRequest = null;
+
+        }
+
+        isLoading = false;
+
+        messages.replaceChildren();
+
+        welcome.classList.remove("hidden");
+
+        contentInput.value = "";
+
+        contentInput.style.height =
+            currentMode === "ingest"
+                ? "170px"
+                : "auto";
+
+        document.getElementById("charCount")
+            .textContent = "0자";
+
+        sendButton.disabled = false;
+
+        sendButton.textContent =
+            modes[currentMode].button;
+
+        contentArea.scrollTop = 0;
+
+    }
+
+
+    // ==========================================
+    // 15. 자동 스크롤
+    // ==========================================
+
+    function scrollToBottom() {
+
+        requestAnimationFrame(() => {
+
+            contentArea.scrollTop =
+                contentArea.scrollHeight;
+
+        });
+
+    }
+
+
+    // ==========================================
+    // 16. 초기 화면 설정
+    // ==========================================
+
+    changeMode("chain");
+
+</script>
+
+</body>
+</html>
