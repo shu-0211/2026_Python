@@ -1,3 +1,4 @@
+
 # 0) 공통 모델 
 import onnxruntime as ort 
 import numpy as np
@@ -21,7 +22,7 @@ def get_embedding( chunks ) :
 # 0-2) 벡터 DB 연동 , pip install psycopg2-binary pgvector
 import psycopg2
 from pgvector.psycopg2 import register_vector
-DB_CONFIG = { 'host':'127.0.0.1', 'port':5432, 'dbname':'mydb','user':'root','password':"1234" }
+DB_CONFIG = { }
 
 # 3) LLM API 호출하여 RAG 
 # 제미나이 모델 API 설치, pip install langchain_google_genai 
@@ -195,3 +196,63 @@ def rag_agent ( contents ) :
         answer = answer[0]['text']  # 첫번째 요소의 답변 꺼내기 
 
     return answer
+
+# 6) 채팅 상태 기억하는 에이전트 
+# 설치 : pip install langgraph-checkpoint-postgres "psycopg[binary]" 
+# 6-1) 데이터베ㅣ스
+# 트랜잭션 : 여러가지 INSERT/UPDATE/DELETE 하나의 논리로 묶어서 
+# 하나라도 실패하면 ROLLBACK 모두 성공하면 COMMIT
+from psycopg import Connection
+from psycopg.rows import dict_row   # 조회 / 저장 상태 딕셔너리 직렬화
+pg_conn = Connection.connect( ** DB_CONFIG , autocommit = True , row_factory = dict_row )      
+
+# 6-2) 랭그래프 대화 상태를 연동한 DB에 저장하고 체크 포인트 불러오기 
+from langgraph.checkpoint.postgres import PostgresSaver
+memory = PostgresSaver( pg_conn )
+memory.setup()      # 최초 실행시 기록 저장을 위한 체크 포인트 테이블 자동 생성 
+# checkpoints : 랭크래프내 각 단계의 스냅샷( 상태 저장 )
+# checkpoint_blobs : 메세지들을 직렬화 하여 바이트로 저장
+# checkpoint_writes : 노드가 실행되는 동안 발생하는 중간 쓰기 저장
+# checkpoint_migrations : 변경 이력을 관리 
+chat_agent_graph = workflow.compile( checkpointer = memory )       # 현재 사용중인 랭그래프 워크플로우
+
+
+# 6-3) 대화 기록 
+def rag_pointer( contents : str , thread_id : str ) : 
+    result = chat_agent_graph.invoke( {'message' : [HumanMessage(content=contents ) ] }, # 사용자의 질문 
+                                     # thread_id : 대화 기록에 세션 구분식별자, 주로 회원pk 또는 채팅방번호
+                                        config={ 'configurable' :  { 'threa_id' : thread_id }  , 'recursion_limit' : 10 } ) 
+    answer = result['messages'][-1].content
+    if isinstance( answer , list ) : 
+        answer = answer[0]['text']
+    return { '세션ID' : thread_id , '질문' : contents , '답변' : answer }
+
+# 6-4 대화 기록 삭제 
+def delete_pointer( thread_id : str ) :
+    # 대화 메모리에서 특정한 스레드/세션 삭제 
+    # memory.delete_thread( 삭제할스레드값 )
+    memory.delete_thread( thread_id )
+    return { '상태' , '삭제완료' }
+
+# 6-5) 세션/스레드 별 대화 내역 전체 조회  * 채팅 화면이 초기화 되는 경우 
+def history_pointer( thread_id : str ) : 
+    config = { "configurable" : {'thread_id' : thread_id} }
+    # .get_state { "configurable" : {'thread_id' : 조회할 세션 } }
+    state = chat_agent_graph.get_state(config)
+    # type:human : 사람 , type: ai 답변 
+    # 1) 대화 내역이 없으면 
+    if not state.values or 'messages' not in state.values :
+        return { '총메시지수' : 0 , '대화목록' : [] }
+
+    # 2) 대화내역이 있으면 human 과 ai 구분
+    history = [ ]
+    for msg in state.values['messages']  :
+        if msg.type == 'human' :        # 메시지 타입이 human 이면 
+            history.append ( { '역할' : 'user' , '내용' : msg.content } )
+
+        # 메시지 타입이 ai이면 중간에 도구(tool) 사용한 메시지 제외 
+        elif msg.type == 'ai' and not getattr(msg, 'tool_calls', None)  :    # 메시지 타입이 ai 이면 
+            text = msg.content[0]['text'] if isinstance( msg.content , list ) else msg.content
+            history.append( {'역할' : 'assistant' , '내용' : text } )   
+
+    return { '총메시지수' : len(history) , '대화목록'  : history }

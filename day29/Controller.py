@@ -2,7 +2,19 @@ from fastapi import APIRouter
 router = APIRouter() # 라우터 객체 
 # 서비스 메소드 가져오기 
 from Service import (
-    ingest_doc, search_chunks, rag_gemini , rag_chain , rag_agent )
+    ingest_doc, search_chunks, rag_gemini , rag_chain , rag_agent , rag_pointer)
+
+# 6-3) 대화 목록 조회 ( 전체 대화 내용 확인  )
+
+# 6-2) 대화삭제 
+@router.delete('pointer') 
+async def delete_pointer( thread_id ) : 
+    return delete_pointer( thread_id ) 
+
+# 6) 대화기록 
+@router.post('/pointer')
+async def rag_pointer( body : dict , thread_id ) :
+    return rag_pointer(body['contents'] , thread_id )
 
 # 5) 랭그래프 
 @router.post("/agent")
